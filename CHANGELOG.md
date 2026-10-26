@@ -7,6 +7,9 @@ This project uses semantic versioning. Release tags use the
 
 ## Unreleased
 
+- Added verified HTTPS client-certificate authentication with configurable CA,
+  certificate, and key paths; authenticated connections reject redirects.
+
 - Added Dependabot configuration for weekly dependency and GitHub Actions
   update PRs.
 - Documented dependency update posture.

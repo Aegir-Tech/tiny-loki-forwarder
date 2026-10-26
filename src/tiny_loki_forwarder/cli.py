@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None) -> int:
                 start_at_end=config.start_at_end,
                 limit=config.batch_size,
             )
-            push_events(config.loki_push_url, events)
+            push_events(config.loki_push_url, events, tls=config.tls)
             save_state(config.state_path, state)
         except (OSError, RuntimeError, urllib.error.URLError) as exc:
             print(f"tiny-loki-forwarder error: {exc}", file=sys.stderr)
