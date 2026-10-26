@@ -7,6 +7,9 @@ This project uses semantic versioning. Release tags use the
 
 ## Unreleased
 
+- Preserve file offsets until a log push succeeds, so authentication and other
+  delivery failures retry their rejected log lines.
+
 - Added verified HTTPS client-certificate authentication with configurable CA,
   certificate, and key paths; authenticated connections reject redirects.
 

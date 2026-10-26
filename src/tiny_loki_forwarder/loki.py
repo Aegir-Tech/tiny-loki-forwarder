@@ -46,7 +46,7 @@ def push_events(
             raise ValueError("tls requires an https push URL")
         context = ssl.create_default_context(cafile=tls.ca_file)
         if tls.crt_file:
-            context.load_cert_chain(tls.crt_file, tls.key_file)
+            context.load_cert_chain(tls.crt_file, tls.key_file, password="")
         # A collector must never leak logs or its authenticated identity by
         # following an upstream redirect, including an HTTPS-to-HTTP downgrade.
         opener = urllib.request.build_opener(

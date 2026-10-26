@@ -26,14 +26,18 @@ def main(argv: list[str] | None = None) -> int:
 
     while True:
         try:
+            # Advance offsets only after the corresponding push is accepted.
+            # A TLS/auth outage must retry the same lines on the next pass.
+            candidate_state = state.copy()
             events = collect_events(
                 config.sources,
-                state,
+                candidate_state,
                 start_at_end=config.start_at_end,
                 limit=config.batch_size,
             )
             push_events(config.loki_push_url, events, tls=config.tls)
-            save_state(config.state_path, state)
+            save_state(config.state_path, candidate_state)
+            state = candidate_state
         except (OSError, RuntimeError, urllib.error.URLError) as exc:
             print(f"tiny-loki-forwarder error: {exc}", file=sys.stderr)
 
