@@ -50,6 +50,35 @@ Each source must define:
 - `labels`: Loki labels applied to lines from that source.
 - `include`: one or more explicit file paths or globs.
 
+## HTTPS And Client Certificates
+
+HTTPS always verifies the server certificate and hostname. To use a private CA
+and mutual TLS, add the following top-level configuration alongside the usual
+`sources` and state settings:
+
+```json
+{
+  "loki_push_url": "https://logs.example.test/loki/api/v1/push",
+  "tls": {
+    "ca_file": "/etc/tiny-loki-forwarder/tls/ca.pem",
+    "crt_file": "/etc/tiny-loki-forwarder/tls/client.pem",
+    "key_file": "/etc/tiny-loki-forwarder/tls/client.key"
+  }
+}
+```
+
+`ca_file` is optional and adds the configured trust bundle instead of the
+system CA bundle. `crt_file` and `key_file` must be supplied together. Client
+certificate PEM files may contain the leaf certificate followed by intermediate
+certificates. Keep private keys owner-readable only and outside version control.
+Encrypted private keys are not supported for unattended startup.
+
+When `tls` is configured, the URL must use HTTPS. Certificate validation cannot
+be disabled, redirects are rejected, and TLS failures never fall back to HTTP.
+Without a `tls` block, existing explicit HTTP configurations remain supported;
+HTTPS uses the system trust store. The process reloads configured certificate
+files on each push, so certificate rotation does not require a process restart.
+
 ## Run
 
 ```bash

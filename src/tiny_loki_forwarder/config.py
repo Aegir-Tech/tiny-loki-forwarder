@@ -4,12 +4,20 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 
 @dataclass(frozen=True)
 class Source:
     labels: dict[str, str]
     include: list[str]
+
+
+@dataclass(frozen=True)
+class TLSConfig:
+    ca_file: str | None = None
+    crt_file: str | None = None
+    key_file: str | None = None
 
 
 @dataclass(frozen=True)
@@ -20,6 +28,7 @@ class Config:
     batch_size: int
     start_at_end: bool
     sources: list[Source]
+    tls: TLSConfig | None = None
 
 
 def load_config(path: Path) -> Config:
@@ -42,6 +51,7 @@ def parse_config(raw: dict[str, Any]) -> Config:
         batch_size=int(raw.get("batch_size", 100)),
         start_at_end=bool(raw.get("start_at_end", True)),
         sources=parsed_sources,
+        tls=_parse_tls(raw),
     )
 
 
@@ -66,3 +76,22 @@ def _required_str(raw: dict[str, Any], key: str) -> str:
     if not isinstance(value, str) or not value:
         raise ValueError(f"config must include {key}")
     return value
+
+
+def _parse_tls(raw: dict[str, Any]) -> TLSConfig | None:
+    value = raw.get("tls")
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError("tls must be an object")
+    if urlsplit(_required_str(raw, "loki_push_url")).scheme != "https":
+        raise ValueError("tls requires an https loki_push_url")
+    allowed = {"ca_file", "crt_file", "key_file"}
+    if set(value) - allowed:
+        raise ValueError("unknown tls setting")
+    for key, path in value.items():
+        if not isinstance(path, str) or not path:
+            raise ValueError(f"tls {key} must be a nonempty path")
+    if bool(value.get("crt_file")) != bool(value.get("key_file")):
+        raise ValueError("tls crt_file and key_file must be supplied together")
+    return TLSConfig(**value)
